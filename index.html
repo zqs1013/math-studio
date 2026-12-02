@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>math-studio · 首页</title>
+<style>
+  :root{
+    --bg:#f3ecdf; --bg-deep:#ebe2d0;
+    --line:rgba(120,100,70,.18); --line-strong:rgba(90,70,40,.28);
+    --ink:#1c1915; --muted:#6b6256; --accent:#1e3a5f;
+    --warn:#b4332a; --ok:#1f6b4a; --panel:#fffdf8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    color:var(--ink);
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:linear-gradient(180deg,#f7f1e6 0%, var(--bg) 50%, var(--bg-deep) 100%);
+  }
+  .grid{
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:28px 28px;
+  }
+  .shell{
+    position:relative; z-index:1; height:100%;
+    display:grid; grid-template-rows:48px 1fr;
+  }
+  .top{
+    display:flex; align-items:center; gap:12px; padding:0 14px;
+    border-bottom:1px solid var(--line-strong);
+    background:rgba(255,253,248,.95); backdrop-filter:blur(6px);
+  }
+  .brand{
+    display:flex; align-items:center; gap:8px;
+    font-family:Consolas,"Cascadia Mono",monospace;
+    font-size:14px; font-weight:800; color:var(--ink); text-decoration:none;
+  }
+  .brand i{
+    width:12px; height:12px; border:1.5px solid var(--warn);
+    transform:rotate(45deg); display:inline-block;
+  }
+  .nav{display:flex; align-items:center; gap:2px; margin-left:4px; flex:1}
+  .nav a{
+    color:var(--muted); text-decoration:none; font-size:13px; font-weight:700;
+    padding:7px 10px;
+  }
+  .nav a.on{color:var(--ink); box-shadow:inset 0 -2px 0 var(--warn)}
+  .nav a:hover{color:var(--ink)}
+  .top-search{
+    width:min(260px,34vw); border:1.5px solid var(--ink); background:#fff;
+  }
+  .top-search input{
+    width:100%; height:30px; border:0; background:transparent;
+    padding:0 10px; font:inherit; font-size:13px;
+  }
+  .top-search input:focus{outline:2px solid var(--accent); outline-offset:-2px}
+
+  .work{
+    display:grid; grid-template-columns:220px 1fr; min-height:0; height:100%;
+  }
+  .side{
+    border-right:1px solid var(--line-strong);
+    background:rgba(255,253,248,.92);
+    display:flex; flex-direction:column; min-height:0;
+  }
+  .side-hd{
+    padding:12px 14px 8px;
+    font-family:Consolas,"Cascadia Mono",monospace;
+    font-size:11px; letter-spacing:.08em; color:var(--muted); font-weight:700;
+  }
+  .tree{overflow:auto; padding:0 8px 16px; flex:1}
+  .tree-item,.tree-sub{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    width:100%; border:0; background:transparent; cursor:pointer; text-align:left;
+    font:inherit; color:inherit; border-radius:0;
+  }
+  .tree-item{
+    padding:8px 10px; font-size:13.5px; font-weight:700;
+  }
+  .tree-item:hover,.tree-sub:hover{background:#f5efe4}
+  .tree-item.on{background:var(--ink); color:#fff}
+  .tree-item .n,.tree-sub .n{
+    font-family:Consolas,"Cascadia Mono",monospace;
+    font-size:11px; opacity:.7; flex-shrink:0;
+  }
+  .tree-item.on .n{opacity:.85}
+  .tree-group{margin:2px 0 8px}
+  .tree-subs{padding:0 0 4px 10px; display:none}
+  .tree-group.open .tree-subs{display:block}
+  .tree-sub{
+    padding:6px 10px; font-size:12.5px; color:var(--muted); font-weight:600;
+  }
+  .tree-sub.on{color:var(--ink); background:#fff3c4}
+
+  .main{
+    display:flex; flex-direction:column; min-width:0; min-height:0;
+    background:rgba(255,253,248,.55);
+  }
+  .toolbar{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    padding:10px 14px; border-bottom:1px solid var(--line-strong);
+    background:rgba(255,253,248,.96);
+  }
+  .toolbar h1{
+    margin:0; font-size:15px; font-weight:800; min-width:0;
+  }
+  .toolbar .meta{
+    font-family:Consolas,"Cascadia Mono",monospace;
+    font-size:12px; color:var(--muted);
+  }
+  .filters{display:flex; gap:6px; margin-left:auto}
+  .filters button{
+    border:1px solid var(--line-strong); background:#fff; color:var(--muted);
+    font:inherit; font-size:12px; font-weight:700; padding:5px 10px; cursor:pointer;
+  }
+  .filters button.on{border-color:var(--ink); color:var(--ink); background:#fff8e0}
+  .filters button:hover{color:var(--ink)}
+
+  .table-wrap{overflow:auto; flex:1; padding:0}
+  table{
+    width:100%; border-collapse:collapse; background:rgba(255,253,248,.9);
+    font-size:13.5px;
+  }
+  thead th{
+    position:sticky; top:0; z-index:1;
+    background:#fff; border-bottom:1px solid var(--line-strong);
+    text-align:left; font-size:12px; font-weight:700; color:var(--muted);
+    padding:9px 12px; white-space:nowrap;
+  }
+  tbody td{
+    padding:9px 12px; border-bottom:1px solid var(--line);
+    vertical-align:middle;
+  }
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:rgba(255,245,157,.35)}
+  .col-no{
+    width:56px;
+    font-family:Consolas,"Cascadia Mono",monospace;
+    font-weight:700; color:var(--accent);
+  }
+  .col-title{font-weight:700; min-width:180px}
+  .col-title .tip{
+    display:block; margin-top:2px; font-weight:500; font-size:12px; color:var(--muted);
+  }
+  .col-mod,.col-group{color:var(--muted); white-space:nowrap; font-size:12.5px}
+  .col-badge{width:72px}
+  .badge{
+    display:inline-block; font-size:11px; font-weight:700;
+    border:1px solid currentColor; padding:1px 6px; white-space:nowrap;
+  }
+  .badge.studio{color:var(--ok); background:#e8f5ee}
+  .badge.old{color:#8a5a00; background:#fff8e6}
+  .col-act{width:72px; text-align:right}
+  .col-act a{
+    color:var(--accent); font-weight:700; font-size:12.5px; text-decoration:none;
+  }
+  .col-act a:hover{text-decoration:underline}
+
+  .empty{
+    margin:40px auto; max-width:320px; text-align:center; color:var(--muted);
+  }
+  .empty h2{margin:0 0 6px; font-size:16px; color:var(--ink)}
+  .empty p{margin:0 0 12px; font-size:13px}
+  .empty button{
+    border:1.5px solid var(--ink); background:var(--ink); color:#fff;
+    font:inherit; font-weight:700; padding:8px 12px; cursor:pointer;
+  }
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+  @media(max-width:860px){
+    .work{grid-template-columns:1fr}
+    .side{
+      border-right:0; border-bottom:1px solid var(--line-strong);
+      max-height:160px;
+    }
+    .tree{display:flex; flex-wrap:wrap; gap:4px; padding:0 8px 10px}
+    .tree-group{margin:0}
+    .tree-subs{display:none !important}
+    .tree-item{padding:6px 10px; border:1px solid var(--line-strong); background:#fff}
+    .filters{margin-left:0; width:100%}
+    .top-search{display:none}
+    .col-mod,.col-group{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="grid"></div>
+<div class="shell">
+  <header class="top">
+    <a class="brand" href="index.html"><i></i>math-studio</a>
+    <nav class="nav" aria-label="主导航">
+      <a class="on" href="index.html">首页</a>
+    </nav>
+    <label class="top-search">
+      <span class="sr">搜索题目</span>
+      <input id="q" type="search" placeholder="题号 / 题型 / 标题" autocomplete="off">
+    </label>
+  </header>
+
+  <div class="work">
+    <aside class="side" aria-label="模块目录">
+      <div class="side-hd">模块</div>
+      <div class="tree" id="tree"></div>
+    </aside>
+
+    <section class="main">
+      <div class="toolbar">
+        <h1 id="title">全部例题</h1>
+        <span class="meta" id="count" aria-live="polite"></span>
+        <div class="filters" role="group" aria-label="入口筛选">
+          <button type="button" class="on" data-badge="">全部</button>
+          <button type="button" data-badge="studio">studio</button>
+          <button type="button" data-badge="old">原动画</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="panel"></div>
+    </section>
+  </div>
+</div>
+<script src="catalog.js"></script>
+<script>
+(function(){
+  var tree = document.getElementById("tree");
+  var panel = document.getElementById("panel");
+  var title = document.getElementById("title");
+  var count = document.getElementById("count");
+  var q = document.getElementById("q");
+  var state = { mod:"", group:"", badge:"" };
+
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function badgeOf(it){ return it.badge === "studio" ? "studio" : "old"; }
+  function badgeLabel(b){ return b === "studio" ? "studio" : "原动画"; }
+
+  function flatItems(){
+    var list = [];
+    window.CATALOG.forEach(function(cat){
+      (cat.groups || []).forEach(function(g){
+        (g.items || []).forEach(function(it){
+          list.push({
+            no:it.no, title:it.title, tip:it.tip, href:it.href,
+            badge:badgeOf(it),
+            modId:cat.id, mod:cat.name, group:g.name
+          });
+        });
+      });
+    });
+    return list;
+  }
+
+  function countMod(cat){
+    var n = 0;
+    (cat.groups || []).forEach(function(g){ n += (g.items || []).length; });
+    return n;
+  }
+
+  function match(it, key){
+    if(!key) return true;
+    return (it.no + " " + it.title + " " + it.tip + " " + it.mod + " " + it.group)
+      .toLowerCase().indexOf(key) >= 0;
+  }
+
+  function filtered(){
+    var key = q.value.trim().toLowerCase();
+    return flatItems().filter(function(it){
+      if(state.mod && it.modId !== state.mod) return false;
+      if(state.group && it.group !== state.group) return false;
+      if(state.badge && it.badge !== state.badge) return false;
+      return match(it, key);
+    });
+  }
+
+  function setActiveTree(){
+    [].forEach.call(tree.querySelectorAll(".tree-item,.tree-sub"), function(el){
+      var mid = el.getAttribute("data-mod") || "";
+      var gid = el.getAttribute("data-group") || "";
+      var on = false;
+      if(el.classList.contains("tree-item")){
+        on = mid === state.mod && !state.group;
+        if(mid === "" && !state.mod) on = true;
+      } else {
+        on = mid === state.mod && gid === state.group;
+      }
+      el.classList.toggle("on", on);
+    });
+    [].forEach.call(tree.querySelectorAll(".tree-group"), function(g){
+      var mid = g.getAttribute("data-mod");
+      g.classList.toggle("open", mid === state.mod);
+    });
+  }
+
+  function renderTree(){
+    var total = flatItems().length;
+    var html = '<button type="button" class="tree-item" data-mod=""><span>全部</span><span class="n">' + total + "</span></button>";
+    window.CATALOG.forEach(function(cat){
+      var n = countMod(cat);
+      html += '<div class="tree-group" data-mod="' + cat.id + '">';
+      html += '<button type="button" class="tree-item" data-mod="' + cat.id + '"><span>' + cat.name + '</span><span class="n">' + n + "</span></button>";
+      html += '<div class="tree-subs">';
+      (cat.groups || []).forEach(function(g){
+        var gn = (g.items || []).length;
+        if(!gn) return;
+        html += '<button type="button" class="tree-sub" data-mod="' + cat.id + '" data-group="' + g.name + '"><span>' + g.name + '</span><span class="n">' + gn + "</span></button>";
+      });
+      if(!n){
+        html += '<div class="tree-sub" style="cursor:default;opacity:.55"><span>暂无</span><span class="n">0</span></div>';
+      }
+      html += "</div></div>";
+    });
+    tree.innerHTML = html;
+    setActiveTree();
+  }
+
+  function renderTable(){
+    var rows = filtered();
+    var modName = "全部例题";
+    if(state.mod){
+      var cat = window.CATALOG.filter(function(c){ return c.id === state.mod; })[0];
+      modName = cat ? cat.name : state.mod;
+      if(state.group) modName += " · " + state.group;
+    }
+    title.textContent = modName;
+    count.textContent = rows.length + " 题";
+
+    if(!rows.length){
+      panel.innerHTML = '<div class="empty"><h2>没有对上的题</h2><p>换个模块或关键词再试。</p><button type="button" id="clear">清空条件</button></div>';
+      var btn = document.getElementById("clear");
+      if(btn) btn.onclick = function(){
+        q.value = ""; state.mod = ""; state.group = ""; state.badge = "";
+        [].forEach.call(document.querySelectorAll(".filters button"), function(b){
+          b.classList.toggle("on", b.getAttribute("data-badge") === "");
+        });
+        setActiveTree(); renderTable(); q.focus();
+      };
+      return;
+    }
+
+    var body = rows.map(function(it){
+      return "<tr data-href=\"" + it.href + "\">" +
+        '<td class="col-no">' + pad(it.no) + "</td>" +
+        '<td class="col-title">' + it.title + '<span class="tip">' + it.tip + "</span></td>" +
+        '<td class="col-mod">' + it.mod + "</td>" +
+        '<td class="col-group">' + it.group + "</td>" +
+        '<td class="col-badge"><span class="badge ' + it.badge + '">' + badgeLabel(it.badge) + "</span></td>" +
+        '<td class="col-act"><a href="' + it.href + '">打开</a></td>' +
+        "</tr>";
+    }).join("");
+
+    panel.innerHTML =
+      "<table><thead><tr>" +
+      "<th>题号</th><th>标题</th><th>模块</th><th>小类</th><th>入口</th><th></th>" +
+      "</tr></thead><tbody>" + body + "</tbody></table>";
+  }
+
+  function render(){
+    renderTree();
+    renderTable();
+  }
+
+  tree.addEventListener("click", function(e){
+    var btn = e.target.closest(".tree-item,.tree-sub");
+    if(!btn || !tree.contains(btn)) return;
+    state.mod = btn.getAttribute("data-mod") || "";
+    state.group = btn.getAttribute("data-group") || "";
+    setActiveTree();
+    renderTable();
+  });
+
+  panel.addEventListener("click", function(e){
+    if(e.target.closest("a")) return;
+    var tr = e.target.closest("tr[data-href]");
+    if(tr) location.href = tr.getAttribute("data-href");
+  });
+
+  document.querySelector(".filters").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-badge]");
+    if(!btn) return;
+    state.badge = btn.getAttribute("data-badge") || "";
+    [].forEach.call(document.querySelectorAll(".filters button"), function(b){
+      b.classList.toggle("on", b === btn);
+    });
+    renderTable();
+  });
+
+  q.addEventListener("input", renderTable);
+  document.addEventListener("keydown", function(e){
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
+      e.preventDefault(); q.focus(); q.select();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
