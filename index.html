@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>math-studio · 首页</title>
+<meta name="description" content="智汇编程邹老师给孩子做的奥数动态演示站。按计算、计数、几何、应用题、行程、组合、数论七大模块，用动画分步讲解小学奥数例题。">
+<meta name="author" content="智汇编程 · 邹老师">
+<meta name="keywords" content="小学奥数,奥数动画,动态演示,智汇编程,邹老师,行程问题,应用题">
+<meta property="og:title" content="math-studio · 小学奥数动态演示">
+<meta property="og:description" content="智汇编程邹老师给孩子做的奥数动态演示站。">
+<meta property="og:type" content="website">
 <style>
   :root{
     --bg:#f3ecdf; --bg-deep:#ebe2d0;
@@ -112,14 +118,6 @@
     font-family:Consolas,"Cascadia Mono",monospace;
     font-size:12px; color:var(--muted);
   }
-  .filters{display:flex; gap:6px; margin-left:auto}
-  .filters button{
-    border:1px solid var(--line-strong); background:#fff; color:var(--muted);
-    font:inherit; font-size:12px; font-weight:700; padding:5px 10px; cursor:pointer;
-  }
-  .filters button.on{border-color:var(--ink); color:var(--ink); background:#fff8e0}
-  .filters button:hover{color:var(--ink)}
-
   .table-wrap{overflow:auto; flex:1; padding:0}
   table{
     width:100%; border-collapse:collapse; background:rgba(255,253,248,.9);
@@ -147,13 +145,6 @@
     display:block; margin-top:2px; font-weight:500; font-size:12px; color:var(--muted);
   }
   .col-mod,.col-group{color:var(--muted); white-space:nowrap; font-size:12.5px}
-  .col-badge{width:72px}
-  .badge{
-    display:inline-block; font-size:11px; font-weight:700;
-    border:1px solid currentColor; padding:1px 6px; white-space:nowrap;
-  }
-  .badge.studio{color:var(--ok); background:#e8f5ee}
-  .badge.old{color:#8a5a00; background:#fff8e6}
   .col-act{width:72px; text-align:right}
   .col-act a{
     color:var(--accent); font-weight:700; font-size:12.5px; text-decoration:none;
@@ -181,13 +172,13 @@
     .tree-group{margin:0}
     .tree-subs{display:none !important}
     .tree-item{padding:6px 10px; border:1px solid var(--line-strong); background:#fff}
-    .filters{margin-left:0; width:100%}
     .top-search{display:none}
     .col-mod,.col-group{display:none}
   }
 </style>
 </head>
 <body>
+<p class="sr">智汇编程邹老师给孩子做的奥数动态演示站。按七大模块用动画分步讲解小学奥数例题。</p>
 <div class="grid"></div>
 <div class="shell">
   <header class="top">
@@ -211,11 +202,6 @@
       <div class="toolbar">
         <h1 id="title">全部例题</h1>
         <span class="meta" id="count" aria-live="polite"></span>
-        <div class="filters" role="group" aria-label="入口筛选">
-          <button type="button" class="on" data-badge="">全部</button>
-          <button type="button" data-badge="studio">studio</button>
-          <button type="button" data-badge="old">原动画</button>
-        </div>
       </div>
       <div class="table-wrap" id="panel"></div>
     </section>
@@ -229,11 +215,9 @@
   var title = document.getElementById("title");
   var count = document.getElementById("count");
   var q = document.getElementById("q");
-  var state = { mod:"", group:"", badge:"" };
+  var state = { mod:"", group:"" };
 
   function pad(n){ return (n < 10 ? "0" : "") + n; }
-  function badgeOf(it){ return it.badge === "studio" ? "studio" : "old"; }
-  function badgeLabel(b){ return b === "studio" ? "studio" : "原动画"; }
 
   function flatItems(){
     var list = [];
@@ -242,7 +226,6 @@
         (g.items || []).forEach(function(it){
           list.push({
             no:it.no, title:it.title, tip:it.tip, href:it.href,
-            badge:badgeOf(it),
             modId:cat.id, mod:cat.name, group:g.name
           });
         });
@@ -268,7 +251,6 @@
     return flatItems().filter(function(it){
       if(state.mod && it.modId !== state.mod) return false;
       if(state.group && it.group !== state.group) return false;
-      if(state.badge && it.badge !== state.badge) return false;
       return match(it, key);
     });
   }
@@ -329,10 +311,7 @@
       panel.innerHTML = '<div class="empty"><h2>没有对上的题</h2><p>换个模块或关键词再试。</p><button type="button" id="clear">清空条件</button></div>';
       var btn = document.getElementById("clear");
       if(btn) btn.onclick = function(){
-        q.value = ""; state.mod = ""; state.group = ""; state.badge = "";
-        [].forEach.call(document.querySelectorAll(".filters button"), function(b){
-          b.classList.toggle("on", b.getAttribute("data-badge") === "");
-        });
+        q.value = ""; state.mod = ""; state.group = "";
         setActiveTree(); renderTable(); q.focus();
       };
       return;
@@ -344,14 +323,13 @@
         '<td class="col-title">' + it.title + '<span class="tip">' + it.tip + "</span></td>" +
         '<td class="col-mod">' + it.mod + "</td>" +
         '<td class="col-group">' + it.group + "</td>" +
-        '<td class="col-badge"><span class="badge ' + it.badge + '">' + badgeLabel(it.badge) + "</span></td>" +
         '<td class="col-act"><a href="' + it.href + '">打开</a></td>' +
         "</tr>";
     }).join("");
 
     panel.innerHTML =
       "<table><thead><tr>" +
-      "<th>题号</th><th>标题</th><th>模块</th><th>小类</th><th>入口</th><th></th>" +
+      "<th>题号</th><th>标题</th><th>模块</th><th>小类</th><th></th>" +
       "</tr></thead><tbody>" + body + "</tbody></table>";
   }
 
@@ -373,16 +351,6 @@
     if(e.target.closest("a")) return;
     var tr = e.target.closest("tr[data-href]");
     if(tr) location.href = tr.getAttribute("data-href");
-  });
-
-  document.querySelector(".filters").addEventListener("click", function(e){
-    var btn = e.target.closest("button[data-badge]");
-    if(!btn) return;
-    state.badge = btn.getAttribute("data-badge") || "";
-    [].forEach.call(document.querySelectorAll(".filters button"), function(b){
-      b.classList.toggle("on", b === btn);
-    });
-    renderTable();
   });
 
   q.addEventListener("input", renderTable);
